@@ -1,0 +1,16 @@
+# Runtime image output (may contain private user images)
+.nostalgia-data/
+
+# Local reference and generated review images (demo artwork is embedded in HTML)
+dalle2-*.png
+outpaint-*.png
+
+# Python and local environment artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local editor/OS files
+.DS_Store
+.idea/
+.vscode/

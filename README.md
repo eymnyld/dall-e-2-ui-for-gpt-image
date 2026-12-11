@@ -1,93 +1,74 @@
-# Dall-E 2 UI for gpt image
+# DALL-E 2 Nostalgia
 
+An unofficial, local-first recreation of the DALL·E 2 Labs interface. It brings back the early Labs workflow—four-image generations, a history/gallery, image variations, and a canvas editor with outpainting and masked object removal—using the official Codex CLI's native ImageGen capability for new images.
 
+**This project is not affiliated with or endorsed by OpenAI. It is not the DALL·E 2 service.** The interface is a nostalgia project; image requests are handled by the Codex CLI and the ImageGen access available to your signed-in account.
 
-## Getting started
+[Türkçe README](README.tr.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Responsive, single-file HTML interface with sample artwork embedded in the page.
+- Four independent square generations, image variations, and a recent-generation history.
+- Canvas editing with a movable 1024 × 1024 generation frame for outpainting.
+- Brush-mask object removal, optional replacement prompt, adjustable brush size, Undo/Redo buttons, and keyboard shortcuts.
+- PNG exports and an optional DALL·E 2 Nostalgia watermark.
+- A small Python bridge that serves the interface and invokes the installed Codex CLI. The bridge listens on `127.0.0.1` only.
 
-## Add your files
+## Requirements
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- macOS or Linux (Windows may work with a compatible Python, `uv`, and Codex CLI setup, but is not currently documented).
+- [uv](https://docs.astral.sh/uv/) to run the backend and install the image-processing dependencies declared in its script metadata.
+- The [Codex CLI](https://developers.openai.com/codex/cli/) installed and available as `codex` on `PATH`.
+- A Codex sign-in with ChatGPT and access to the native ImageGen tool. Run `codex login` and confirm with `codex login status` before starting.
 
+No separate API key is required by this app. Do not add Codex credentials, API keys, or generated private images to the repository.
+
+## Run locally
+
+From a clone of this repository:
+
+```sh
+uv run --script nostalgia_backend.py --port 8150
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/eymnyld/dall-e-2-ui-for-gpt-image.git
-git branch -M main
-git push -uf origin main
+
+Open <http://127.0.0.1:8150/>. Stop the server with `Ctrl+C`.
+
+To choose a different port or image-storage folder:
+
+```sh
+uv run --script nostalgia_backend.py --port 8160 --data-dir "$PWD/.nostalgia-data"
 ```
 
-## Integrate with your tools
+The backend binds only to the loopback address. It is designed for one person's local browser and is not a public web server. Opening `dall-e-2-nostalgia.html` directly can show the static interface, but generation and editing require the backend.
 
-* [Set up project integrations](https://gitlab.com/eymnyld/dall-e-2-ui-for-gpt-image/-/settings/integrations)
+## Using the editor
 
-## Collaborate with your team
+1. Generate an image or upload one from the local device.
+2. Choose **Eraser**, paint over an object, and optionally describe what should replace it. Use **Undo**, **Redo**, `⌘/Ctrl+Z`, `⌘/Ctrl+Shift+Z`, or the brush-size slider as needed. Select **Erase selected area** to create the edited result.
+3. For outpainting, choose **Generation frame**, move the square past an image edge, optionally describe additions, then select **Outpaint**.
+4. Download the result as PNG. The Nostalgia watermark can be switched off in Settings; **Download original** preserves the imported/generated source file.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Image generation can take a while. It runs through the Codex CLI and requires the CLI's ImageGen access. Outpainting and erasing send both the source image and a visual guide/mask to ImageGen; see [Privacy](docs/PRIVACY.md).
 
-## Test and Deploy
+## Repository layout
 
-Use the built-in continuous integration in GitLab.
+```text
+.
+├── dall-e-2-nostalgia.html   # Self-contained UI and browser-side editing controls
+├── nostalgia_backend.py     # Loopback HTTP server and Codex CLI bridge
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── PRIVACY.md
+├── README.md
+├── README.tr.md
+├── LICENSE
+├── SECURITY.md
+└── .gitignore
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Runtime images are stored under `.nostalgia-data/` by default and are excluded from Git. The app also saves gallery/history preferences in browser local storage.
 
-***
+## License and attribution
 
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The original project code and documentation are licensed under the [MIT License](LICENSE). It permits reuse and modification while requiring the copyright and license notice to be retained. The license does not grant rights to third-party logos, trademarks, or other assets included in the project. DALL·E and OpenAI names and marks belong to their respective owners; see the scope note in the license file.
